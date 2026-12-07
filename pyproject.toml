@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ontologies"
+dynamic = ["version"]   # single source: src/ontologies/__init__.py (__version__)
+description = "From graph networks to ontologies for LLM applications and data migration, checked against the literature: lessons, Kedro pipelines and benchmarks"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "kedro~=1.7",
+    "kedro-datasets[pandas-parquetdataset,pandas-csvdataset,matplotlib-matplotlibdataset,pickle-pickledataset,json-jsondataset]>=10",
+    "kedro-mlflow~=2.0",
+    "mlflow>=3",
+    "numpy",
+    "pandas>=2.2",
+    "pyarrow",
+    "scipy",
+    "torch>=2.4",
+    "matplotlib>=3.8",
+    "rdflib>=7",            # the RDF graph and SPARQL engine of the llm pipeline
+    "sqlglot>=25",          # parses generated SQL for the ontology-based query check
+    "huggingface_hub>=0.30", # every dataset that is on the Hugging Face Hub
+    "ipykernel",
+]
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.40"]  # optional: ONT_LLM=anthropic (default is the `claude` CLI)
+dev = ["pytest", "ruff", "nbformat", "nbclient", "jupyterlab", "kedro-viz", "kedro-skills==0.2.0", "pyyaml"]
+
+[project.scripts]
+ontologies = "ontologies.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "ontologies.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.kedro]
+package_name = "ontologies"
+project_name = "ontologies"
+kedro_init_version = "1.7.0"
+source_dir = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".claude", ".agents"]   # vendored agent skills are not our code
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["B905"]  # zip() pairs equal-length model lists by construction
+
+[tool.ruff.lint.per-file-ignores]
+"src/ontologies/settings.py" = ["E402"]  # hook import after loader config
+"scripts/*.py" = ["E501"]  # report text strings
+"tests/*.py" = ["E501"]    # SQL, SPARQL and Turtle fixtures read better on one line
+

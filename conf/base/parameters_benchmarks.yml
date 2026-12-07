@@ -1,0 +1,70 @@
+# Published results. `benchmarks.<pipeline>.<model>` entries are reconciled (PASS / FAIL) by
+# that model's `reconcile` node at the reference setup (conf/base); `null` = no like-for-like
+# published number, compared on the leaderboard only. Every entry names its source and the
+# table or sentence the value comes from. Tolerances: a number (stated here before the run);
+# "2se" = a published mean over `n` seeds with sd `sd` must lie within 2 standard errors of
+# the difference from our mean.
+#
+# `published` (bottom) records results this repo compares with but cannot reproduce
+# like-for-like, each with a verdict and what differs.
+_ogb: &ogb "Hu, Fey, Zitnik, Dong, Ren, Liu, Catasta & Leskovec (2020), Open Graph Benchmark: Datasets for Machine Learning on Graphs, arXiv:2005.00687"
+_conve: &conve "Dettmers, Minervini, Stenetorp & Riedel (2018), Convolutional 2D Knowledge Graph Embeddings, arXiv:1707.01476"
+_seq: &seq "Sequeda, Allemang & Jacob (2023), A Benchmark to Understand the Role of Knowledge Graphs on Large Language Model's Accuracy for Question Answering on Enterprise SQL Databases, arXiv:2311.07509"
+_obqc: &obqc "Allemang & Sequeda (2024), Increasing the LLM Accuracy for Question Answering: Ontologies to the Rescue!, arXiv:2405.11706"
+_bird: &bird "BIRD mini-dev dataset card (birdsql/bird_mini_dev on the Hugging Face Hub, revision 5b256b5a), 'Fixed-prompt baseline execution accuracy (EX, %) on 500 questions per dialect'"
+
+benchmarks:
+  graph:
+    mlp:
+      source: [*ogb, "Table 6, MLP, test accuracy 55.50 ± 0.23 (10 runs)"]
+      tolerance: "2se"
+      expected: {test_accuracy: 0.5550}
+      sd: {test_accuracy: 0.0023}
+      n: 10
+    gcn:
+      source: [*ogb, "Table 6, GCN, test accuracy 71.74 ± 0.29 (10 runs)"]
+      tolerance: "2se"
+      expected: {test_accuracy: 0.7174}
+      sd: {test_accuracy: 0.0029}
+      n: 10
+
+  kg:
+    distmult:
+      source: [*conve, "Table 4, FB15k-237, DistMult: MRR .241, Hits@10 .419"]
+      tolerance: 0.02     # ours, fixed before the run: the paper gives one run and no spread
+      expected: {mrr: 0.241, hits10: 0.419}
+
+  foundry:                # no published number: the sources' own counts are the ground truth
+    acme: null
+    thrombosis: null
+
+  llm:                    # different model, engines and scoring set from the papers: see `published`
+    sql: null
+    kg: null
+    kg_check: null
+    bird_base: null
+    bird_check: null
+    map_names: null       # no published number: scored against Helix Foundry's own mapping
+    map_llm: null
+
+published:
+  # verdict: LIKE-FOR-LIKE (public data, model and code), COMPARABLE (say what differs),
+  # NOT REPRODUCIBLE YET (data or code not public).
+  sequeda_sql_vs_kg:
+    source: [*seq, "Table 1, All Questions: w/o KG (SQL) 16.7%, w/ KG (SPARQL) 54.2%"]
+    expected: {sql_accuracy: 0.167, kg_accuracy: 0.542}
+    setup: "GPT-4, zero-shot, max_tokens 2048, temperature 0.3; 43 questions on the OMG Property and Casualty schema; SQL and SPARQL run on data.world; average over runs per question"
+    code: "https://github.com/datadotworld/cwd-benchmark-data (data, ontology, mapping, questions and reference queries; no harness)"
+    verdict: "COMPARABLE: a different model (three years later), SQLite and rdflib as engines, one answer per question, and only the questions whose reference queries run here and return rows"
+  obqc_repair:
+    source: [*obqc, "Abstract and Section 1: 'the OBQC and LLM Repair increased the accuracy 72.55%. If the repairs were not successful after three iterations, an unknown result was returned, which occurred 8% of the time. The result is an error rate of 20%.'"]
+    expected: {accuracy: 0.7255, unknown_share: 0.08, error_share: 0.20}
+    setup: "as sequeda_sql_vs_kg, plus the ontology-based query check and up to three repairs"
+    code: "none released (the rules are printed in the paper as SPARQL)"
+    verdict: "COMPARABLE: same caveats; this repo implements the paper's body rules for domain, range and undefined properties, not its head rules"
+  bird_haiku_baseline:
+    source: [*bird, "row 'Claude Haiku 5.5': SQLite 59.60, MySQL 55.20, PostgreSQL 58.60, Overall 57.80"]
+    expected: {accuracy_sqlite: 0.596}
+    setup: "the dataset's fixed prompt and schema text, all 500 questions over 11 databases"
+    code: "prompt template and schemas are in the dataset repository (baseline_inference/)"
+    verdict: "COMPARABLE: this repo runs three of the eleven databases (187 questions), calls the model through the Claude Code CLI and scores with its own answer comparison"

@@ -1,0 +1,78 @@
+# Data catalog. Every dataset is a factory: "{ns}.{domain}_<what>" covers every model
+# namespace of every pipeline (domain = graph | kg | foundry | llm), so adding a model or a
+# pipeline needs no catalog changes. Figures are also logged to MLflow by MlflowFigureHook.
+
+# --- Per model ----------------------------------------------------------------------------------
+"{ns}.{domain}_model":          # weights and settings; for foundry: the ontology and its loaded graph
+  type: kedro_mlflow.io.artifacts.MlflowArtifactDataset
+  artifact_path: models
+  dataset:
+    type: pickle.PickleDataset
+    filepath: data/06_models/{domain}/{ns}.pkl
+
+"{ns}.{domain}_history":        # training curves per seed, or step counts
+  type: json.JSONDataset
+  filepath: data/07_model_output/{domain}/{ns}_history.json
+
+"{ns}.{domain}_rows":           # llm: one row per question (the generated query, repairs, correct)
+  type: pandas.ParquetDataset
+  filepath: data/07_model_output/{domain}/{ns}.parquet
+
+"{ns}.{domain}_metrics":
+  type: json.JSONDataset
+  filepath: data/08_reporting/{domain}/{ns}/metrics.json
+
+"{ns}.{domain}_metrics_mlflow":
+  type: kedro_mlflow.io.metrics.MlflowMetricsHistoryDataset
+  prefix: "{ns}"
+
+"{ns}.{domain}_figures":
+  type: matplotlib.MatplotlibDataset
+  filepath: data/08_reporting/{domain}/{ns}/figures
+
+"{ns}.{domain}_reconciliation":
+  type: kedro_mlflow.io.artifacts.MlflowArtifactDataset
+  artifact_path: benchmarks
+  dataset:
+    type: pandas.CSVDataset
+    filepath: data/08_reporting/{domain}/{ns}/reconciliation.csv
+
+# --- Per pipeline -------------------------------------------------------------------------------
+"{domain}_leaderboard":
+  type: kedro_mlflow.io.artifacts.MlflowArtifactDataset
+  dataset:
+    type: pandas.CSVDataset
+    filepath: data/08_reporting/{domain}/leaderboard.csv
+
+"{domain}_findings":
+  type: kedro_mlflow.io.artifacts.MlflowArtifactDataset
+  dataset:
+    type: pandas.CSVDataset
+    filepath: data/08_reporting/{domain}/findings.csv
+
+"{domain}_comparison_figures":
+  type: matplotlib.MatplotlibDataset
+  filepath: data/08_reporting/{domain}/comparison
+
+# --- Shared data --------------------------------------------------------------------------------
+arxiv:                          # ogbn-arxiv, read once from the Hub's CSV files
+  type: pickle.PickleDataset
+  filepath: data/05_model_input/arxiv.pkl
+
+fb15k237:                       # FB15k-237 triples as integer ids
+  type: pickle.PickleDataset
+  filepath: data/05_model_input/fb15k237.pkl
+
+kg_ranks:                       # rank of the truth for every test query, with and without types
+  type: json.JSONDataset
+  filepath: data/07_model_output/kg/ranks.json
+
+foundry_audit:                  # the migration audit: one row per table mapping
+  type: pandas.CSVDataset
+  filepath: data/08_reporting/foundry/audit.csv
+
+# --- Reference run ------------------------------------------------------------------------------
+# The frozen reference run (scripts/freeze_reference.py), committed in reference/.
+"reference_{table}":
+  type: pandas.CSVDataset
+  filepath: reference/{table}.csv

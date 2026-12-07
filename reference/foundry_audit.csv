@@ -1,0 +1,10 @@
+mapping,table,rows_in,objects_out,primary_type,rejected,orphans,columns,columns_mapped,left_out,duplicates,complete,model
+accounts,accounts,40,40,Account,0,0,9,6,"account_manager, city, employees",0,True,acme
+contacts,contacts,121,121,Contact,0,0,6,6,,0,True,acme
+invoices,invoices,363,363,Invoice,0,0,8,7,account_id,0,True,acme
+subscriptions,subscriptions,45,45,Subscription,0,0,14,13,billing,0,True,acme
+tickets,support_tickets,327,327,Ticket,0,0,9,9,,0,True,acme
+usage,product_usage,225,225,MonthlyUsage,0,0,4,4,,0,True,acme
+patients,Patient,1238,1238,Patient,0,0,7,6,Description,0,True,thrombosis
+examinations,Examination,806,759,Examination,43,700,13,7,"ANA Pattern, KCT, LAC, RVVT, aCL IgA, aCL IgM",4,False,thrombosis
+labs,Laboratory,13908,13908,LabResult,0,0,44,7,"ALB, ALP, APTT, C3, C4, CENTROMEA, CPK, CRE, DNA, DNA-II, FG, GLU, HCT, HGB, IGA, IGG, IGM, PIC, PT, RA, RBC, RF, RNP, SC170, SM, SSA, SSB, T-BIL, T-CHO, TAT, TAT2, TG, TP, U-PRO, UA, UN, WBC",0,True,thrombosis

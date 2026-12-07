@@ -1,0 +1,20 @@
+# Graph networks on ogbn-arxiv (Hu et al. 2020, Table 6): GCN and the MLP that ignores the
+# citations. Hidden size, layers and dropout are the paper's; the rest is not stated there.
+graph:
+  source:                 # the OGB release's CSV files, mirrored on the Hugging Face Hub
+    repo: genghaobuaa/ogbn-arxiv
+    revision: 88c49bc43f30a81e542eb1047f5a6d1479cb8133
+
+  training:
+    hidden: 256           # paper: "a fixed hidden dimensionality of 256"
+    layers: 3             # paper: "two or three layers"
+    dropout: 0.5          # paper: "a tuned dropout ratio in {0.0, 0.5}"
+    lr: 0.01              # ours: not stated in the paper
+    epochs: 500           # ours
+    eval_every: 10        # ours: validation and test accuracy every 10 epochs
+    n_runs: 3             # seeds seed, seed + 1, ... (the paper reports 10)
+    max_nodes: null       # smoke runs keep the first papers only
+
+  models:
+    mlp: {seed: 0, use_graph: false}
+    gcn: {seed: 0, use_graph: true}

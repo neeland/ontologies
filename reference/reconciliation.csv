@@ -1,0 +1,5 @@
+pipeline,model,metric,expected,actual,difference,tolerance,status,source
+graph,gcn,test_accuracy,0.7174,0.7178500641249853,0.00045006412498527215,0.003266529048505282,PASS,"Hu, Fey, Zitnik, Dong, Ren, Liu, Catasta & Leskovec (2020), Open Graph Benchmark: Datasets for Machine Learning on Graphs, NeurIPS, arXiv:2005.00687, Table 6, GCN, test accuracy 71.74 ± 0.29 (10 runs)"
+graph,mlp,test_accuracy,0.555,0.5576267582933838,0.0026267582933837685,0.0029514447547279547,PASS,"Hu, Fey, Zitnik, Dong, Ren, Liu, Catasta & Leskovec (2020), Open Graph Benchmark: Datasets for Machine Learning on Graphs, NeurIPS, arXiv:2005.00687, Table 6, MLP, test accuracy 55.50 ± 0.23 (10 runs)"
+kg,distmult,mrr,0.241,0.2689086478305293,0.02790864783052932,0.02,FAIL,"Dettmers, Minervini, Stenetorp & Riedel (2018), Convolutional 2D Knowledge Graph Embeddings, arXiv:1707.01476, Table 4, FB15k-237, DistMult: MRR .241, Hits@10 .419"
+kg,distmult,hits10,0.419,0.4218215577054627,0.0028215577054627183,0.02,PASS,"Dettmers, Minervini, Stenetorp & Riedel (2018), Convolutional 2D Knowledge Graph Embeddings, arXiv:1707.01476, Table 4, FB15k-237, DistMult: MRR .241, Hits@10 .419"

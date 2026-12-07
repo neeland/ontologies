@@ -1,0 +1,21 @@
+# DistMult on FB15k-237, trained as Dettmers et al. (2018) train their baselines: 1-N
+# scoring, binary cross-entropy with label smoothing, Adam, reciprocal relations. Each value
+# is one point of the grid the paper reports; the paper does not say which it used for
+# DistMult. Not tuned here.
+kg:
+  source:
+    repo: KGraph/FB15k-237
+    revision: c7368ccc03358758270dbf9e475222444d19926b
+
+  training:
+    lr: 0.003             # grid: {0.001, 0.003}
+    batch_size: 128       # grid: {64, 128, 256}
+    label_smoothing: 0.1  # grid: {0.0, 0.1, 0.2, 0.3}
+    epochs: 100           # ours: the paper does not state it
+    max_triples: null     # smoke runs train on the first triples only
+
+  analysis:
+    max_test: null        # smoke runs rank the first test triples only
+
+  models:
+    distmult: {seed: 0, dim: 200, dropout: 0.2}   # grid: size {100, 200}, embedding dropout {0, 0.1, 0.2}

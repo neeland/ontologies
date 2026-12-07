@@ -1,0 +1,31 @@
+# The ontology type system, loaded with two sources. `edits` are proposed writes (what a
+# language-model agent would send): each is applied only if no blocking constraint breaks.
+foundry:
+  analysis:
+    today: "2026-11-14"   # `today` in rules (renewal_due): fixed, so a frozen run repeats
+
+  models:
+    acme:                 # Helix Foundry's sample company: its ontology, mappings and tables
+      kind: helix_bundle
+      source: {repo: HelixDB/helix-foundry, commit: a758e3a}
+      edits:
+        - {type: Ticket, key: ["T-4101"], set: {priority: urgent}}                    # allowed
+        - {type: Ticket, key: ["T-4101"], set: {closed_at: "2000-01-01T00:00:00Z"}}   # closes before it opened
+        - {type: Ticket, key: ["T-4101"], set: {severity: high}}                      # no such property
+        - {type: Ticket, key: ["T-0000"], set: {priority: low}}                       # no such ticket
+
+    thrombosis:           # BIRD's hospital database (Hub), with this repo's ontology and mappings
+      kind: sqlite
+      ontology: conf/base/ontologies/thrombosis_ontology.toml
+      mappings: conf/base/ontologies/thrombosis_mappings.toml
+      tables: [Patient, Examination, Laboratory]
+      source:
+        repo: birdsql/bird_mini_dev
+        revision: 5b256b5a9c17478f06ed6912612e9a14d17065c8
+        db_repo: birdsql/bird-critic-1.0-sqlite
+        db_revision: af2b1c3e2f8b3480e5569212198761c770df06d0
+        databases: [thrombosis_prediction]
+      edits:
+        - {type: Patient, key: [2110], set: {admission: "-"}}       # allowed
+        - {type: Patient, key: [2110], set: {sex: female}}          # not F or M
+        - {type: Patient, key: [2110], set: {first_date: "1900-01-01"}}   # before the birthday

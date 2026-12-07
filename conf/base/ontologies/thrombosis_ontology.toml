@@ -1,0 +1,61 @@
+# An ontology over BIRD's thrombosis_prediction database (a hospital's collagen-disease
+# records), in Helix Foundry's ontology.toml format. Written for this repo: the types and
+# links follow the database's three tables, the constraints state what its column notes say
+# should hold. The data breaks them, which is the point of the lesson.
+version = "0.1"
+
+[types.Patient]
+description = "A person followed at the hospital's collagen-disease clinic, identified by the patient id."
+props = { patient_id = "integer", sex = "string", birthday = "date", first_date = "date", admission = "string", diagnosis = "string" }
+key = ["patient_id"]
+
+[types.Examination]
+description = "A special laboratory examination of one patient on one date (antibodies, coagulation, thrombosis grade)."
+props = { patient_ref = "integer", examination_date = "date", acl_igg = "float", ana = "integer", diagnosis = "string", symptoms = "string", thrombosis = "integer" }
+key = ["patient_ref", "examination_date"]
+
+[types.LabResult]
+description = "A routine laboratory test of one patient on one date."
+props = { patient_ref = "integer", test_date = "date", got = "integer", gpt = "integer", ldh = "integer", crp = "string", platelets = "integer" }
+key = ["patient_ref", "test_date"]
+
+[links.examination_of]
+from = "Examination"
+to = "Patient"
+description = "The examination was made on the patient."
+cardinality = "one"
+required = true
+
+[links.lab_of]
+from = "LabResult"
+to = "Patient"
+description = "The laboratory test was made on the patient."
+cardinality = "one"
+required = true
+
+[rules.thrombosis_observed]
+description = "An examination that graded thrombosis above zero."
+datalog = "thrombosis_observed(e) :- Examination(e), e.thrombosis > 0."
+
+[constraints.sex_is_coded]
+description = "A patient's sex is F or M."
+severity = "block"
+datalog = 'violation(p) :- Patient(p), p.sex != "F", p.sex != "M".'
+
+[constraints.admission_is_coded]
+description = "Admission is + (admitted) or - (outpatient)."
+severity = "block"
+datalog = 'violation(p) :- Patient(p), p.admission != "+", p.admission != "-".'
+
+[constraints.first_visit_after_birth]
+description = "A patient first comes to the hospital after being born."
+severity = "block"
+datalog = "violation(p) :- Patient(p), p.first_date < p.birthday."
+
+[cq.CQ1]
+question = "Which examinations has each patient had, and what thrombosis grade did each find?"
+path = ["Patient", "<examination_of", "Examination"]
+
+[cq.CQ2]
+question = "Which routine laboratory tests has each patient had?"
+path = ["Patient", "<lab_of", "LabResult"]

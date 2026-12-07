@@ -1,0 +1,14 @@
+# `kedro run --env smoke`: small and fast, for CI and a first end-to-end check. Benchmarks
+# are skipped. The llm pipeline still calls the model (three questions per arm, six tables):
+# `kedro run --env smoke --pipeline offline` runs everything that needs no model.
+reference_setup: false
+
+graph:
+  training: {epochs: 20, eval_every: 5, n_runs: 2, max_nodes: 5000}
+
+kg:
+  training: {epochs: 2, max_triples: 20000}
+  analysis: {max_test: 300}
+
+llm:
+  run: {max_questions: 3}

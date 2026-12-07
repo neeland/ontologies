@@ -1,0 +1,25 @@
+{
+  "frozen": "2026-11-15",
+  "commit": "",
+  "device": "mps (knowledge-graph embeddings), cpu (graph networks)",
+  "llm": "haiku via claude (2.1.325 (Claude Code))",
+  "version": "0.1.0",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "python": "3.12.12",
+  "pipelines": [
+    "foundry",
+    "graph",
+    "kg",
+    "llm"
+  ],
+  "packages": {
+    "ontologies": "0.1.0",
+    "kedro": "1.8.0",
+    "torch": "2.15.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "rdflib": "7.6.0",
+    "sqlglot": "30.31.0",
+    "scipy": "1.18.1"
+  }
+}

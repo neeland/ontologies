@@ -1,0 +1,37 @@
+# Question answering over enterprise data with a language model. Every arm asks the same
+# model. Answers are cached in data/02_intermediate/llm_cache/ (one JSON per call).
+llm:
+  run:
+    workers: 6            # concurrent model calls (BIRD arms)
+    max_values: 25        # a text column with at most this many values is categorical
+    max_questions: null   # smoke runs answer the first questions only
+
+  sources:
+    insurance:            # Sequeda, Allemang & Jacob (2023): github.com/datadotworld/cwd-benchmark-data
+      repo: datadotworld/cwd-benchmark-data
+      commit: 0b75eb6
+      tables: [Agreement, Agreement_Assessment, Agreement_Party_Role, Assesment_Party_Role, Assessment,
+               Assessment_Result, Catastrophe, Claim, Claim_Amount, Claim_Coverage, Expense_Payment,
+               Expense_Reserve, FireClaim, Geographic_Location, Insurable_Object, Location_Address,
+               Loss_Payment, Loss_Reserve, Occurrence, Organization, Party, Party_Role, Person,
+               Physical_Location, Policy, Policy_Amount, Policy_Coverage_Detail, Premium,
+               Underwriting_Assessment]
+    bird:                 # BIRD mini-dev questions and three of its eleven databases (Hub)
+      repo: birdsql/bird_mini_dev
+      revision: 5b256b5a9c17478f06ed6912612e9a14d17065c8
+      db_repo: birdsql/bird-critic-1.0-sqlite
+      db_revision: af2b1c3e2f8b3480e5569212198761c770df06d0
+      databases: [thrombosis_prediction, formula_1, financial]
+
+    mapping:              # Helix Foundry's sample: its tables, ontology and reference mapping
+      repo: HelixDB/helix-foundry
+      commit: a758e3a
+
+  models:
+    sql:        {benchmark: insurance, language: sql,    model: haiku}
+    kg:         {benchmark: insurance, language: sparql, model: haiku}
+    kg_check:   {benchmark: insurance, language: sparql, model: haiku, check: true, max_repairs: 3}
+    bird_base:  {benchmark: bird, model: haiku}
+    bird_check: {benchmark: bird, model: haiku, check: true, max_repairs: 2}
+    map_names:  {benchmark: mapping, threshold: 0.6}     # no model: most similar property name
+    map_llm:    {benchmark: mapping, model: haiku}

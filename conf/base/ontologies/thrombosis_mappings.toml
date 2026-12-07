@@ -1,0 +1,45 @@
+# Table mappings for thrombosis_ontology.toml, in Helix Foundry's mappings.toml format.
+version = "0.1"
+ontology = "0.1"
+
+[mappings.patients]
+source = "{{table:Patient}}"
+row_key = ["ID"]
+
+[mappings.patients.bind.patient]
+type = "Patient"
+key = { patient_id = "ID" }
+props = { sex = "SEX", birthday = "Birthday", first_date = "First Date", admission = "Admission", diagnosis = "Diagnosis" }
+missing = "create"
+
+[mappings.examinations]
+source = "{{table:Examination}}"
+row_key = ["ID", "Examination Date"]
+links = [{ link = "examination_of", from = "examination", to = "patient" }]
+
+[mappings.examinations.bind.examination]
+type = "Examination"
+key = { patient_ref = "ID", examination_date = "Examination Date" }
+props = { acl_igg = "aCL IgG", ana = "ANA", diagnosis = "Diagnosis", symptoms = "Symptoms", thrombosis = "Thrombosis" }
+missing = "create"
+
+[mappings.examinations.bind.patient]
+type = "Patient"
+key = { patient_id = "ID" }
+missing = "report"
+
+[mappings.labs]
+source = "{{table:Laboratory}}"
+row_key = ["ID", "Date"]
+links = [{ link = "lab_of", from = "lab", to = "patient" }]
+
+[mappings.labs.bind.lab]
+type = "LabResult"
+key = { patient_ref = "ID", test_date = "Date" }
+props = { got = "GOT", gpt = "GPT", ldh = "LDH", crp = "CRP", platelets = "PLT" }
+missing = "create"
+
+[mappings.labs.bind.patient]
+type = "Patient"
+key = { patient_id = "ID" }
+missing = "report"

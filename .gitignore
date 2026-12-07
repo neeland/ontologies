@@ -1,0 +1,29 @@
+.env
+.claude/settings.local.json
+__pycache__/
+.DS_Store
+
+# Kedro / MLflow outputs
+data/**
+!data/**/
+!data/**/.gitkeep
+mlruns/
+wandb/
+mlartifacts/
+conf/local/**
+!conf/local/.gitkeep
+!conf/local/README.md
+*.egg-info/
+.venv/
+.ipynb_checkpoints/
+info.log
+errors.log
+lessons/*.html
+site/
+mlflow*.db
+
+# oh-my-claudecode local state
+.omc/
+logs/
+.telemetry
+.viz/
